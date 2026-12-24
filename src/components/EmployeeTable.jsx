@@ -1,9 +1,17 @@
 import { useMemo, useState } from 'react'
-import { filterRows, getCellText, sortRows } from '../utils/tableUtils'
+import {
+  filterRows,
+  getCellText,
+  getPageInfo,
+  paginateRows,
+  sortRows,
+} from '../utils/tableUtils'
 import './EmployeeTable.scss'
 
+const PAGE_SIZES = [10, 25, 50, 100]
+
 /**
- * Tableau des employés avec recherche et tri par colonne.
+ * Tableau des employés avec recherche, tri par colonne et pagination.
  * @param {Object} props
  * @param {Object[]} props.rows - employés à afficher (chacun avec un id unique)
  * @param {{key: string, title: string, type?: string}[]} props.columns - colonnes, dans l'ordre
@@ -13,12 +21,28 @@ function EmployeeTable({ rows, columns }) {
   // Comme DataTables : tri sur la première colonne au départ
   const [sortKey, setSortKey] = useState(columns[0].key)
   const [sortDirection, setSortDirection] = useState('asc')
+  const [pageSize, setPageSize] = useState(PAGE_SIZES[0])
+  const [page, setPage] = useState(1)
 
   // Recalculé seulement si les données, la recherche ou le tri changent
-  const visibleRows = useMemo(() => {
+  const sortedRows = useMemo(() => {
     const filteredRows = filterRows(rows, columns, search)
     return sortRows(filteredRows, sortKey, sortDirection)
   }, [rows, columns, search, sortKey, sortDirection])
+
+  const pageCount = Math.max(1, Math.ceil(sortedRows.length / pageSize))
+  const visibleRows = paginateRows(sortedRows, page, pageSize)
+
+  // Après une recherche, un tri ou un changement de taille, on revient à la page 1
+  function handleSearchChange(event) {
+    setSearch(event.target.value)
+    setPage(1)
+  }
+
+  function handlePageSizeChange(event) {
+    setPageSize(Number(event.target.value))
+    setPage(1)
+  }
 
   // Un clic sur la colonne déjà triée inverse l'ordre, sinon tri croissant
   function handleSort(columnKey) {
@@ -28,6 +52,7 @@ function EmployeeTable({ rows, columns }) {
       setSortKey(columnKey)
       setSortDirection('asc')
     }
+    setPage(1)
   }
 
   function getAriaSort(columnKey) {
@@ -40,13 +65,26 @@ function EmployeeTable({ rows, columns }) {
   return (
     <div className="employee-table-block">
       <div className="employee-table-controls">
-        <label htmlFor="employee-search">Search:</label>
-        <input
-          type="search"
-          id="employee-search"
-          value={search}
-          onChange={(event) => setSearch(event.target.value)}
-        />
+        <div>
+          <label htmlFor="employee-page-size">Show</label>{' '}
+          <select id="employee-page-size" value={pageSize} onChange={handlePageSizeChange}>
+            {PAGE_SIZES.map((size) => (
+              <option key={size} value={size}>
+                {size}
+              </option>
+            ))}
+          </select>{' '}
+          entries
+        </div>
+        <div>
+          <label htmlFor="employee-search">Search:</label>{' '}
+          <input
+            type="search"
+            id="employee-search"
+            value={search}
+            onChange={handleSearchChange}
+          />
+        </div>
       </div>
 
       <div className="employee-table-wrapper">
@@ -88,6 +126,32 @@ function EmployeeTable({ rows, columns }) {
             )}
           </tbody>
         </table>
+      </div>
+
+      <div className="employee-table-footer">
+        <p aria-live="polite">{getPageInfo(page, pageSize, sortedRows.length)}</p>
+        <nav className="employee-table-pages" aria-label="Pagination">
+          <button type="button" onClick={() => setPage(page - 1)} disabled={page === 1}>
+            Previous
+          </button>
+          {Array.from({ length: pageCount }, (_, index) => index + 1).map((pageNumber) => (
+            <button
+              type="button"
+              key={pageNumber}
+              onClick={() => setPage(pageNumber)}
+              aria-current={pageNumber === page ? 'page' : undefined}
+            >
+              {pageNumber}
+            </button>
+          ))}
+          <button
+            type="button"
+            onClick={() => setPage(page + 1)}
+            disabled={page === pageCount}
+          >
+            Next
+          </button>
+        </nav>
       </div>
     </div>
   )

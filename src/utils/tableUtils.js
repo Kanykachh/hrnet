@@ -44,3 +44,31 @@ export function sortRows(rows, sortKey, direction) {
     (a, b) => order * a[sortKey].localeCompare(b[sortKey], 'en', { sensitivity: 'base' }),
   )
 }
+
+/**
+ * Découpe les lignes pour n'afficher qu'une page.
+ * @param {Object[]} rows
+ * @param {number} page - numéro de page, à partir de 1
+ * @param {number} pageSize - nombre de lignes par page
+ * @returns {Object[]}
+ */
+export function paginateRows(rows, page, pageSize) {
+  const start = (page - 1) * pageSize
+  return rows.slice(start, start + pageSize)
+}
+
+/**
+ * Texte d'information sous le tableau, comme DataTables.
+ * @param {number} page
+ * @param {number} pageSize
+ * @param {number} totalRows - nombre de lignes après la recherche
+ * @returns {string} par exemple "Showing 11 to 20 of 30 entries"
+ */
+export function getPageInfo(page, pageSize, totalRows) {
+  if (totalRows === 0) {
+    return 'Showing 0 to 0 of 0 entries'
+  }
+  const first = (page - 1) * pageSize + 1
+  const last = Math.min(page * pageSize, totalRows)
+  return `Showing ${first} to ${last} of ${totalRows} entries`
+}
