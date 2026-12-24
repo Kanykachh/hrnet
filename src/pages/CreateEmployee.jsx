@@ -1,12 +1,14 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import EmployeeForm from '../components/EmployeeForm'
+import TempModal from '../components/TempModal'
+import './CreateEmployee.scss'
 
 /**
- * Page d'accueil : formulaire de création d'un employé.
+ * Page d'accueil : formulaire de création d'un employé et confirmation.
  */
 function CreateEmployee() {
-  // La confirmation (modale) sera ajoutée à l'étape suivante
-  function handleEmployeeCreated() {}
+  const [isModalOpen, setIsModalOpen] = useState(false)
 
   return (
     <>
@@ -16,8 +18,11 @@ function CreateEmployee() {
       <main className="container">
         <Link to="/employee-list">View Current Employees</Link>
         <h2>Create Employee</h2>
-        <EmployeeForm onEmployeeCreated={handleEmployeeCreated} />
+        <EmployeeForm onEmployeeCreated={() => setIsModalOpen(true)} />
       </main>
+      <TempModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)}>
+        Employee Created!
+      </TempModal>
     </>
   )
 }

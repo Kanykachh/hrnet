@@ -1,0 +1,20 @@
+@use '../styles/variables' as *;
+
+.temp-modal-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.temp-modal {
+  padding: 1.5rem 2rem;
+  background: $color-white;
+  border-radius: $radius;
+
+  button {
+    margin-left: 1rem;
+  }
+}
