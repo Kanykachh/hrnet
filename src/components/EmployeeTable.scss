@@ -1,0 +1,36 @@
+@use '../styles/variables' as *;
+
+// Sur un petit écran, le tableau défile horizontalement au lieu de déborder
+.employee-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.employee-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+
+  th,
+  td {
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  thead th {
+    border-bottom: 2px solid $color-text;
+  }
+
+  tbody tr:nth-child(odd) {
+    background-color: $color-light;
+  }
+
+  tbody td {
+    border-bottom: 1px solid #ddd;
+  }
+}
+
+.employee-table-empty {
+  text-align: center !important;
+}
