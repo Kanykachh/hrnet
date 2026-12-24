@@ -1,5 +1,26 @@
 @use '../styles/variables' as *;
 
+.employee-table-block {
+  width: 100%;
+}
+
+.employee-table-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+
+  input,
+  select {
+    padding: 0.35rem 0.5rem;
+    font: inherit;
+    border: 1px solid $color-border;
+    border-radius: $radius;
+  }
+}
+
 // Sur un petit écran, le tableau défile horizontalement au lieu de déborder
 .employee-table-wrapper {
   width: 100%;
@@ -19,6 +40,7 @@
   }
 
   thead th {
+    padding: 0;
     border-bottom: 2px solid $color-text;
   }
 
@@ -29,6 +51,27 @@
   tbody td {
     border-bottom: 1px solid #ddd;
   }
+}
+
+// Bouton de tri qui occupe tout l'en-tête de colonne
+.employee-table-sort {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-weight: bold;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.employee-table-arrow {
+  min-width: 0.75rem;
+  font-size: 0.7rem;
 }
 
 .employee-table-empty {
